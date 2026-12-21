@@ -144,6 +144,9 @@ if(rclcpp_FOUND)
   # Only the stock rslidar_sdk_node needs rslidar_msg (packet messages); the composable node does not
   find_package(rslidar_msg QUIET)
   find_package(std_msgs REQUIRED)
+  find_package(nav_msgs REQUIRED)
+  find_package(tf2_ros REQUIRED)
+  find_package(Eigen3 REQUIRED)
 
 else(rclcpp_FOUND)
   message(=============================================================)
@@ -209,10 +212,13 @@ if(rclcpp_FOUND)
 
   add_library(rslidar_sdk_component SHARED node/rslidar_component.cpp)
   target_compile_features(rslidar_sdk_component PRIVATE cxx_std_17)
+  target_include_directories(rslidar_sdk_component PRIVATE ${EIGEN3_INCLUDE_DIR})
   target_link_libraries(rslidar_sdk_component
     rclcpp::rclcpp
     rclcpp_components::component
     ${sensor_msgs_TARGETS}
+    ${nav_msgs_TARGETS}
+    tf2_ros::tf2_ros
     ${rs_driver_LIBRARIES})
   rclcpp_components_register_nodes(rslidar_sdk_component "rslidar_sdk::RslidarComponent")
   install(TARGETS rslidar_sdk_component
